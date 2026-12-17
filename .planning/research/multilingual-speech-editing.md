@@ -98,6 +98,20 @@ One mispronounced word in one real Italian take. Audio is kept out of this publi
 - The license question above is still unresolved for commercial use.
 
 
+### Before or after the voice changer
+
+The error was traced to the TTS source, upstream of the voice changer. LEMAS-Edit was run on both sides of it.
+
+| | Correct after the voice changer | Correct the TTS source, then voice changer |
+|---|---|---|
+| Audio outside the edited word | Unchanged | The whole sentence is converted again and differs |
+| Length | Unchanged | About 20 ms longer |
+| Paid calls | None | One voice changer call |
+| Frication of the wrong consonant | Removed in the spectrogram | Removed in the spectrogram, and still absent after conversion |
+
+Unlike transcription, a spectrogram of the word onset showed this error clearly. The verdict by ear is still pending.
+
+
 ## Sources
 
 - LEMAS: https://github.com/LEMAS-Project/LEMAS-Edit , https://huggingface.co/LEMAS-Project/LEMAS-Edit , https://arxiv.org/abs/2601.04233
