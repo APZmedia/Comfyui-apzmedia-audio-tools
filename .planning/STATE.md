@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-17
 **Priority:** word correction (inpaint) of a voiceover against its script. TTS and RVC come after.
-**Current phase:** 3 (server on WSL2), blocked on approval to install.
+**Current phase:** choosing an Italian-capable model. The owner decided not to install PlayDiffusion. Waiting for approval of the test plan in research/multilingual-speech-editing.md.
 
 ## Real status
 

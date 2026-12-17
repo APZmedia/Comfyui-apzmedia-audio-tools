@@ -11,13 +11,14 @@ Goal: given a take and its script, replace the wrong words in place. See STATE.m
 - [x] Isolated HTTP server, outside ComfyUI's Python
 - [x] On Windows the server runs in WSL2 (supersedes the Windows venv of 2026-04-13)
 
-## Phase 3: Inpaint path working — in progress
+## Phase 3: PlayDiffusion inpaint path — stopped (English only)
 - [x] Fix request defaults, response format, file transfer
 - [x] Script Corrector node and splice into the original take
 - [x] Unit tests and transport smoke test
-- [ ] Owner approves the install list
-- [ ] Server venv and weights in WSL2; `/load` succeeds
-- [ ] Deploy to ComfyUI
+- [x] Research Italian-capable alternatives (research/multilingual-speech-editing.md)
+- [ ] Owner approves the test of LEMAS-Edit and of sentence regeneration
+- [ ] Listening test on the Italian take, plus English control
+- [ ] Node for the chosen model; deploy to ComfyUI
 - [ ] Real correction in ComfyUI: Italian take, plus English control; save before/after
 - [ ] Save the working workflow in `workflows/`
 
@@ -40,3 +41,4 @@ Goal: given a take and its script, replace the wrong words in place. See STATE.m
 | 2026-12-17 | Server in WSL2; audio sent in the request | No Windows build of `fairseq2n` |
 | 2026-12-17 | Inpaint first; no automatic installs | Owner's priority and disk constraints |
 | 2026-12-17 | Splice edited regions into the original | Upstream re-vocodes the whole clip |
+| 2026-12-17 | Do not install PlayDiffusion | Italian is required |
