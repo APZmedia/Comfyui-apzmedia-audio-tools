@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-17
 **Priority:** word correction (inpaint) of a voiceover against its script. TTS and RVC come after.
-**Current phase:** choosing an Italian-capable model. The owner decided not to install PlayDiffusion. Waiting for approval of the test plan in research/multilingual-speech-editing.md.
+**Current phase:** choosing an Italian-capable model. The owner decided not to install PlayDiffusion. LEMAS-Edit and sentence regeneration were both run on a real Italian take (results in research/multilingual-speech-editing.md); waiting for the owner to judge the audio by ear.
 
 ## Real status
 

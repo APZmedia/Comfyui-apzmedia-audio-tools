@@ -79,6 +79,25 @@ Regenerate the same two sentences and splice them.
 
 A separate Python 3.10 environment with torch 2.1 (CUDA 12.1) and a trimmed set of the repository's requirements, a clone pinned to a commit, about 1.4 GB of weights (`multilingual_grl` and Vocos), and Whisper large-v3 (about 3 GB). Natively on Windows; nothing changes in ComfyUI. If it does not run there, stop and ask. A ComfyUI node is written only if the test passes.
 
+## Test results (2026-12-17)
+
+One mispronounced word in one real Italian take. Audio is kept out of this public repository.
+
+| | A: LEMAS-Edit flow matching, word edit | B: regenerate the sentence with the voiceover's TTS and voice changer |
+|---|---|---|
+| Runs | Natively on Windows (Python 3.10, torch 2.1.0 cu121) | Hosted API |
+| Time | About 2 to 3.5 s per seed, model already loaded | About 9 s per attempt |
+| Peak VRAM | 0.76 GB | none locally |
+| What changes | About 0.7 s around the word | The whole sentence; take length changes with it |
+| Level | New audio was about 1.4x louder; matched in the splice afterwards | Matched to the original sentence in the splice |
+| Attempts | 3 seeds | 2 takes |
+
+- Whisper large-v3 writes the correct word for the original, mispronounced take as well. Transcription cannot detect this kind of error or confirm the fix; a person has to listen.
+- A correction step therefore needs the user to be able to name the words to redo (the corrector node's `force_words`).
+- The quality verdict is by ear and is still pending. No model is chosen yet.
+- The license question above is still unresolved for commercial use.
+
+
 ## Sources
 
 - LEMAS: https://github.com/LEMAS-Project/LEMAS-Edit , https://huggingface.co/LEMAS-Project/LEMAS-Edit , https://arxiv.org/abs/2601.04233
