@@ -12,7 +12,7 @@ A set of ComfyUI nodes for audio and audio-adjacent work — things that are ann
 
 ### Via ComfyUI Manager (recommended)
 
-Search for **APZmedia Audio Tools** in ComfyUI Manager and click Install. Dependencies are installed automatically.
+Search for **APZmedia Audio Tools** in ComfyUI Manager and click Install. The PlayDiffusion server is a separate, manual setup (see below).
 
 ### Manual
 
@@ -31,30 +31,42 @@ Restart ComfyUI. Nodes appear under the **APZmedia/Audio** and **APZmedia/Audio/
 
 ### PlayDiffusion — Speech Inpainting
 
-> Requires ~10 GB of model weights downloaded on first use (stored in `ComfyUI/models/playdiffusion/`).
+> **Status: not yet tested end to end.** PlayDiffusion is trained on English only.
 
-A set of nodes wrapping [PlayHT/PlayDiffusion](https://github.com/playht/PlayDiffusion) — a non-autoregressive diffusion model that edits specific words in existing speech without regenerating the whole clip. Surrounding audio remains untouched and the speaker's voice is preserved.
+Nodes wrapping [PlayHT/PlayDiffusion](https://github.com/playht/PlayDiffusion) (archived upstream), a diffusion model that edits specific words in existing speech.
+
+#### Server setup
+
+The model runs in a separate HTTP server, outside ComfyUI's Python. Its `fairseq2` dependency has no Windows build, so on Windows the server runs inside WSL2. From a WSL shell with `uv`, `git`, `libsndfile1` and GPU access:
+
+```bash
+bash playdiffusion_server/setup_linux.sh   # several GB of packages
+PLAYDIFFUSION_MODELS=/mnt/d/AI_models/playdiffusion bash playdiffusion_server/run_server.sh
+```
+
+The first model load downloads about 10.3 GB of weights. The nodes never install or start anything by themselves.
 
 #### PlayDiffusion Loader
 
-Loads the PlayDiffusion model onto GPU or CPU. Weights are downloaded from HuggingFace automatically on first run and cached in `ComfyUI/models/playdiffusion/`. Subsequent runs load from cache instantly.
+Connects to the server (`server_url`, default `http://127.0.0.1:8765`) and loads the model.
 
-**Category:** `APZmedia/Audio/PlayDiffusion`
+#### PlayDiffusion Script Corrector
 
----
+Compares a timed transcript with the script and marks the words to re-say. The transcript is only a timing reference; case and punctuation are ignored.
+
+- **word_times_json** — from Audio Transcribe
+- **script_text** — what the take should say, with numbers and acronyms written as spoken
+- **force_words** — words to re-say even though they were transcribed correctly, such as `Acme=ak-mee`
+- **report** — the list of differences; read it before trusting the result
 
 #### PlayDiffusion Inpaint
 
-Replaces one or more words in existing speech audio. Provide the original and edited transcript; the model reconstructs only the changed region, blending seamlessly with the surrounding audio.
+Regenerates only the words that differ between `input_text` and `output_text`.
 
-- **audio** — source speech clip
-- **input_text** — the full original transcript
-- **output_text** — the transcript with your edits (change only the word(s) you want to replace)
-- **word_times_json** — word-level timestamps from the Audio Transcribe node
-- **num_steps** — diffusion denoising steps (default 16; more = higher quality but slower)
-- **temperature / diversity / guidance** — sampling controls
-
-Best used downstream of **Audio Transcribe → Word Replacer**, which builds the correct inputs automatically.
+- **audio** — the regenerated regions spliced into your original recording with a short crossfade
+- **model_audio** — PlayDiffusion's full output, which re-synthesises the entire clip
+- **num_steps / temperature / diversity / guidance / rescale / topk** — sampling controls, with upstream defaults
+- **audio_token_syllable_ratio** — speaking pace; 0 measures it from the take
 
 **Category:** `APZmedia/Audio/PlayDiffusion`
 
@@ -133,30 +145,17 @@ Visualises the inpaint region on a waveform and provides interactive controls fo
 
 ---
 
-### Typical Inpaint Workflow
+### Typical Correction Workflow
 
 ```
-[Load Audio]
-    │
-    ▼
-[Audio Transcribe]  ──►  transcript + word_times_json
-                                   │
-                         [Word Replacer]
-                         original:    "Neo"
-                         replacement: "Trinity"
-                                   │
-              ┌────────────────────┤
-              │                    │
-    input/output text     region_start_ms / region_end_ms
-              │                    │
-    [Audio Region Selector] ◄──────┘   (visual check + fine-tune)
-              │
-    [PlayDiffusion Loader] ──► model
-              │
-    [PlayDiffusion Inpaint]
-              │
-         [Save Audio]
+[Load Audio] ─► [Audio Transcribe] ─► word_times_json
+                                            │
+                   script_text ─► [PlayDiffusion Script Corrector]
+                                            │ input_text, output_text, word_times_json
+[PlayDiffusion Loader] ─► client ─► [PlayDiffusion Inpaint] ─► [Save Audio]
 ```
+
+For a single manual swap, use Word Replacer in place of the Script Corrector.
 
 ---
 
@@ -210,14 +209,14 @@ A parametric EQ node with a visual DaVinci Resolve-style curve editor. Up to 6 b
 
 | Model | Location | Size |
 |---|---|---|
-| PlayDiffusion weights | `ComfyUI/models/playdiffusion/` | ~10 GB |
+| PlayDiffusion weights | `PLAYDIFFUSION_MODELS` on the server | ~10 GB |
 | Whisper tiny | `ComfyUI/models/whisper/` | ~75 MB |
 | Whisper base | `ComfyUI/models/whisper/` | ~145 MB |
 | Whisper small | `ComfyUI/models/whisper/` | ~460 MB |
 | Whisper medium | `ComfyUI/models/whisper/` | ~1.5 GB |
 | Whisper large-v3 | `ComfyUI/models/whisper/` | ~3 GB |
 
-All models are downloaded automatically on first use. PlayDiffusion fetches from [PlayHT/PlayDiffusion](https://huggingface.co/PlayHT/PlayDiffusion) on HuggingFace; Whisper fetches from the faster-whisper repository.
+Models are downloaded on first use. Set `APZ_WHISPER_DIR` to move the Whisper weights. PlayDiffusion fetches from [PlayHT/PlayDiffusion](https://huggingface.co/PlayHT/PlayDiffusion) on HuggingFace; Whisper fetches from the faster-whisper repository.
 
 ---
 
@@ -226,7 +225,8 @@ All models are downloaded automatically on first use. PlayDiffusion fetches from
 Installed automatically via `requirements.txt`:
 
 - [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) — local Whisper transcription
-- [`playdiffusion`](https://github.com/playht/PlayDiffusion) — PlayHT's speech diffusion library
+
+PlayDiffusion itself is installed only in the server venv (`playdiffusion_server/requirements.txt`).
 
 Already present in any ComfyUI environment:
 

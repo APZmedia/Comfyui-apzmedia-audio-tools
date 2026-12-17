@@ -1,63 +1,42 @@
-# Roadmap: PlayDiffusion ComfyUI Integration
+# Roadmap: PlayDiffusion voiceover correction
 
-## Phase 1: Dependency Analysis
-**Goal:** Understand what PlayDiffusion needs and what conflicts it creates
+Goal: given a take and its script, replace the wrong words in place. See STATE.md for the current status.
 
-### Tasks
-- [ ] Extract PlayDiffusion's dependency tree (pyproject.toml, setup.py)
-- [ ] Map against ComfyUI's dependencies
-- [ ] Identify version conflicts
-- [ ] Document system requirements (CUDA, etc.)
+## Phase 1: Dependency analysis — done
+- [x] Dependency tree from upstream `pyproject.toml` (research/dependency-analysis.md)
+- [x] Conflicts with ComfyUI: torch 2.6.0 and Python 3.11 pins
+- [x] Platform requirement: Linux or macOS only (`fairseq2n`), NVIDIA GPU
 
-### Deliverable
-- Dependency conflict matrix
-- Go/no-go for direct integration
+## Phase 2: Architecture — done
+- [x] Isolated HTTP server, outside ComfyUI's Python
+- [x] On Windows the server runs in WSL2 (supersedes the Windows venv of 2026-04-13)
 
----
+## Phase 3: Inpaint path working — in progress
+- [x] Fix request defaults, response format, file transfer
+- [x] Script Corrector node and splice into the original take
+- [x] Unit tests and transport smoke test
+- [ ] Owner approves the install list
+- [ ] Server venv and weights in WSL2; `/load` succeeds
+- [ ] Deploy to ComfyUI
+- [ ] Real correction in ComfyUI: Italian take, plus English control; save before/after
+- [ ] Save the working workflow in `workflows/`
 
-## Phase 2: Architecture Research
-**Goal:** Evaluate isolation strategies and pick the best approach
+**Done when:** one or two words are replaced on a real take inside ComfyUI and the owner accepts the sound.
 
-### Tasks
-- [ ] Research venv isolation patterns in ComfyUI nodes
-- [ ] Analyze PlayDiffusion's code structure for extraction potential
-- [ ] Survey other ComfyUI nodes with heavy ML deps (how do they solve this?)
-- [ ] Document each approach's trade-offs
+## Phase 4: Reel generator integration — proposal written
+- [x] Written and kept outside this public repository
+- [ ] Owner decides language route and correction order
+- [ ] Implement in apzmedia-reel-generator (separate task)
 
-### Deliverable
-- Architecture decision record (ADR) with chosen approach
+## Later: TTS and voice conversion
+- [ ] Test PlayDiffusion TTS and RVC in ComfyUI (code updated, never run)
 
----
-
-## Phase 3: Proof of Concept
-**Goal:** Build minimal working version of chosen approach
-
-### Tasks
-- [ ] Implement basic inference with isolation
-- [ ] Test model download/caching
-- [ ] Verify ComfyUI environment remains intact
-
-### Deliverable
-- Working PoC with one PlayDiffusion feature (e.g., TTS)
-
----
-
-## Phase 4: Integration & Testing
-**Goal:** Production-ready implementation
-
-### Tasks
-- [ ] Full feature parity (loader, inpaint, TTS, RVC)
-- [ ] Error handling and user feedback
-- [ ] Test on fresh ComfyUI Portable install
-- [ ] Documentation
-
-### Deliverable
-- Merged code with working auto-install
-
----
-
-## Decisions Log
+## Decisions log
 
 | Date | Decision | Context |
-|------|----------|---------|
-| 2026-04-12 | Start research project | Auto-install fails on embedded Python due to missing build tools |
+|---|---|---|
+| 2026-04-12 | Start research project | Auto-install fails on embedded Python |
+| 2026-04-13 | Isolated server over HTTP | torch and numpy pins |
+| 2026-12-17 | Server in WSL2; audio sent in the request | No Windows build of `fairseq2n` |
+| 2026-12-17 | Inpaint first; no automatic installs | Owner's priority and disk constraints |
+| 2026-12-17 | Splice edited regions into the original | Upstream re-vocodes the whole clip |

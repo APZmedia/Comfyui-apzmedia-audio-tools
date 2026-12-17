@@ -1,18 +1,9 @@
-"""
-PlayDiffusion RVC - HTTP Client Implementation
+"""Convert speech to a target voice without changing the words."""
 
-Transfer speech from a source audio to match a target voice without changing the words.
-Communicates with the isolated PlayDiffusion server via HTTP.
-"""
-
-import os
-
-from .play_diffusion_utils import audio_to_tempfile, pcm_to_audio_dict
+from .play_diffusion_utils import audio_to_wav_bytes, pcm_to_audio_dict
 
 
 class PlayDiffusionRVC:
-    """Transfer speech from a source audio to match a target voice without changing the words."""
-
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -29,15 +20,8 @@ class PlayDiffusionRVC:
     CATEGORY = "APZmedia/Audio/PlayDiffusion"
 
     def voice_conversion(self, client, source_audio, target_voice):
-        src_path, _ = audio_to_tempfile(source_audio)
-        tgt_path, _ = audio_to_tempfile(target_voice)
-        try:
-            sample_rate, pcm = client.rvc(
-                source_audio_path=src_path,
-                target_voice_path=tgt_path,
-            )
-        finally:
-            os.unlink(src_path)
-            os.unlink(tgt_path)
-
+        sample_rate, pcm, _ = client.run("rvc", {
+            "source_b64": client.encode(audio_to_wav_bytes(source_audio)),
+            "target_b64": client.encode(audio_to_wav_bytes(target_voice)),
+        })
         return (pcm_to_audio_dict(sample_rate, pcm),)

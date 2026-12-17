@@ -1,16 +1,24 @@
+import io
 import json
 import os
-import tempfile
 
 import torch
-import torchaudio
+
+from .play_diffusion_utils import audio_to_wav_bytes
 
 # Module-level cache — Whisper models are large; keep them alive between runs.
 _WHISPER_CACHE: dict = {}
 
 
 def _whisper_models_dir() -> str:
-    """Return the ComfyUI models/whisper/ directory, creating it if needed."""
+    """Return the Whisper model directory, creating it if needed.
+
+    Set APZ_WHISPER_DIR to keep the weights on another drive.
+    """
+    override = os.environ.get("APZ_WHISPER_DIR")
+    if override:
+        os.makedirs(override, exist_ok=True)
+        return override
     try:
         import folder_paths
         path = os.path.join(folder_paths.models_dir, "whisper")
@@ -80,40 +88,30 @@ class AudioTranscribe:
 
         whisper = _WHISPER_CACHE[cache_key]
 
-        # Save AUDIO to a temp WAV (faster-whisper expects a file path)
-        waveform = audio["waveform"]
-        sample_rate = audio["sample_rate"]
-        if waveform.dim() == 3:
-            waveform = waveform[0]
+        # faster-whisper also accepts a file-like object, so nothing touches disk.
+        recording = io.BytesIO(audio_to_wav_bytes(audio))
 
-        tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
-        tmp.close()
-        torchaudio.save(tmp.name, waveform.cpu().float(), sample_rate)
+        lang = language.strip() or None
+        segments, _info = whisper.transcribe(
+            recording,
+            language=lang,
+            word_timestamps=True,
+        )
 
-        try:
-            lang = language.strip() or None
-            segments, _info = whisper.transcribe(
-                tmp.name,
-                language=lang,
-                word_timestamps=True,
-            )
+        transcript_parts: list[str] = []
+        word_times: list[dict] = []
 
-            transcript_parts: list[str] = []
-            word_times: list[dict] = []
-
-            for segment in segments:
-                text = segment.text.strip()
-                if text:
-                    transcript_parts.append(text)
-                if segment.words:
-                    for w in segment.words:
-                        word_times.append({
-                            "word": w.word.strip(),
-                            "start": round(float(w.start), 3),
-                            "end": round(float(w.end), 3),
-                        })
-        finally:
-            os.unlink(tmp.name)
+        for segment in segments:
+            text = segment.text.strip()
+            if text:
+                transcript_parts.append(text)
+            if segment.words:
+                for w in segment.words:
+                    word_times.append({
+                        "word": w.word.strip(),
+                        "start": round(float(w.start), 3),
+                        "end": round(float(w.end), 3),
+                    })
 
         transcript = " ".join(transcript_parts)
         word_times_json = json.dumps(word_times, indent=2)
