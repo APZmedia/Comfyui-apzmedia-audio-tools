@@ -29,6 +29,23 @@ def _whisper_models_dir() -> str:
     return os.path.abspath(path)
 
 
+def _local_settings():
+    """Machine paths from the optional, untracked local_settings.json of this node pack."""
+    path = os.path.join(os.path.dirname(__file__), "..", "local_settings.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _whisper_source(model_size, settings):
+    """A local model folder if one is configured, else the name to download."""
+    folder = settings.get("whisper_models_dir")
+    if folder and os.path.isfile(os.path.join(folder, model_size, "model.bin")):
+        return os.path.join(folder, model_size)
+    return model_size
+
+
 class AudioTranscribe:
     """Transcribe audio with word-level timestamps using a local Whisper model.
 
@@ -73,6 +90,11 @@ class AudioTranscribe:
             print("[APZmedia] CUDA not available — falling back to CPU for Whisper")
             device = "cpu"
 
+        settings = _local_settings()
+        dll_dir = settings.get("cuda_dll_dir")  # where cublas64_12.dll is, if torch ships another CUDA
+        if device == "cuda" and dll_dir and dll_dir not in os.environ["PATH"]:
+            os.environ["PATH"] += os.pathsep + dll_dir
+
         cache_key = (model_size, device)
         if cache_key not in _WHISPER_CACHE:
             download_root = _whisper_models_dir()
@@ -80,7 +102,7 @@ class AudioTranscribe:
             print(f"[APZmedia] Loading Whisper '{model_size}' on {device} "
                   f"(models → {download_root}) ...")
             _WHISPER_CACHE[cache_key] = WhisperModel(
-                model_size,
+                _whisper_source(model_size, settings),
                 device=device,
                 compute_type=compute_type,
                 download_root=download_root,

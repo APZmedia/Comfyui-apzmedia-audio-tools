@@ -11,6 +11,13 @@ Goal: given a take and its script, replace the wrong words in place. See STATE.m
 - [x] Isolated HTTP server, outside ComfyUI's Python
 - [x] On Windows the server runs in WSL2 (supersedes the Windows venv of 2026-04-13)
 
+## Phase 4: LEMAS-Edit speech correction node — done
+
+- [x] Node, localhost server, example workflow
+- [x] Tested inside ComfyUI; post-voice-changer correction is the documented path
+- [ ] Resolve the LEMAS commercial license
+- [ ] Reel generator calls the workflow (in that repository)
+
 ## Phase 3: PlayDiffusion inpaint path — stopped (English only)
 - [x] Fix request defaults, response format, file transfer
 - [x] Script Corrector node and splice into the original take

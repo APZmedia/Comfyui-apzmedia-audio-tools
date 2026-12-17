@@ -109,7 +109,7 @@ The error was traced to the TTS source, upstream of the voice changer. LEMAS-Edi
 | Paid calls | None | One voice changer call |
 | Frication of the wrong consonant | Removed in the spectrogram | Removed in the spectrogram, and still absent after conversion |
 
-Unlike transcription, a spectrogram of the word onset showed this error clearly. The verdict by ear is still pending.
+Unlike transcription, a spectrogram of the word onset showed this error clearly. By ear, the owner picked correction after the voice changer. It is now the documented path, and the node `APZ_LemasSpeechEdit` implements it. Tested inside ComfyUI, the node reproduces the chosen result.
 
 
 ## Sources

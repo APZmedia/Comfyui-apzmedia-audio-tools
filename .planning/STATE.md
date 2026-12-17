@@ -2,9 +2,17 @@
 
 **Updated:** 2026-12-17
 **Priority:** word correction (inpaint) of a voiceover against its script. TTS and RVC come after.
-**Current phase:** choosing an Italian-capable model. The owner decided not to install PlayDiffusion. LEMAS-Edit and sentence regeneration were both run on a real Italian take (results in research/multilingual-speech-editing.md); waiting for the owner to judge the audio by ear.
+**Current phase:** LEMAS-Edit node (`APZ_LemasSpeechEdit`) built and tested inside ComfyUI. The owner picked correction after the voice changer. Open: LEMAS commercial license, and the reel generator integration (not started here).
 
 ## Real status
+
+### LEMAS speech edit (current)
+
+- Node, localhost server and example workflow (`workflows/lemas_speech_edit.json`); 16 unit tests pass.
+- Tested in ComfyUI on a real Italian take: matches the owner-approved file (correlation 0.999 on the word), rest of the take unchanged.
+- The server must be started by hand; nothing starts it with ComfyUI.
+
+### PlayDiffusion (parked)
 
 Before this update no PlayDiffusion node could have completed a call, and nothing had been run end to end.
 

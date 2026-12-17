@@ -3,8 +3,11 @@
 Run: python -m unittest discover -s tests
 """
 
+import importlib
 import importlib.util
 import pathlib
+import sys
+import types
 import unittest
 
 import numpy as np
@@ -21,6 +24,17 @@ def _load(name):
 
 script_diff = _load("script_diff")
 splice = _load("splice")
+
+
+def _load_package(name):
+    """Load a node module that imports its neighbours, without ComfyUI or torch."""
+    package = types.ModuleType("apz_nodes")
+    package.__path__ = [str(NODES)]
+    sys.modules.setdefault("apz_nodes", package)
+    return importlib.import_module(f"apz_nodes.{name}")
+
+
+speech_edit = _load_package("speech_edit")
 
 
 def timed(*words):
@@ -100,6 +114,42 @@ class SpliceTest(unittest.TestCase):
         out = splice.splice(original, generated, self.rate,
                             [(0, 5, 0, 5), (45, 50, 45, 50)])
         self.assertEqual(out.shape, (1, 1000))
+
+
+class SpeechEditTest(unittest.TestCase):
+    SCRIPT = "Ciao a tutti. Una cosa piuttosto semplice! Fine."
+    WORDS = timed("Ciao", "a", "tutti", "Una", "cosa", "ciuttosto", "semplice", "Fine")
+
+    def test_word_target_picks_its_script_sentence(self):
+        found = speech_edit.locate(self.WORDS, self.SCRIPT, "piuttosto")
+        self.assertEqual(found["text"], "Una cosa piuttosto semplice!")
+        self.assertEqual((found["first"], found["last"]), (3, 6))
+        self.assertEqual(found["word"], (2.5, 2.9))
+
+    def test_span_target(self):
+        found = speech_edit.locate(self.WORDS, self.SCRIPT, "2.6-2.8")
+        self.assertEqual((found["text"], found["word"]), ("Una cosa piuttosto semplice!", (2.6, 2.8)))
+
+    def test_sentence_is_cut_mid_pause(self):
+        found = speech_edit.locate(self.WORDS, self.SCRIPT, "piuttosto")
+        start, end = speech_edit.sentence_bounds(4.0, found)
+        self.assertAlmostEqual(start, 1.45)
+        self.assertAlmostEqual(end, 3.45)
+
+    def test_bad_targets_are_explained(self):
+        for target, occurrence in (("assente", 1), ("piuttosto", 2), ("", 1), ("3-2", 1)):
+            with self.assertRaises(ValueError):
+                speech_edit.locate(self.WORDS, self.SCRIPT, target, occurrence)
+
+    def test_splice_keeps_the_rest_and_matches_the_word_level(self):
+        rate = 1000
+        take = np.full((2, 4000), 0.1, dtype=np.float32)
+        out, gain = speech_edit.splice_edit(
+            take, np.full(2000, 0.4, dtype=np.float32), rate, 1.0, (1.5, 2.2), (1.7, 2.0))
+        self.assertAlmostEqual(gain, 0.25, places=2)
+        np.testing.assert_array_equal(out[:, :1480], take[:, :1480])
+        np.testing.assert_array_equal(out[:, 2220:], take[:, 2220:])
+        np.testing.assert_allclose(out[:, 1700:2000], 0.1, rtol=0.02)
 
 
 if __name__ == "__main__":

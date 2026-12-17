@@ -23,6 +23,8 @@ from .nodes.play_diffusion_tts import PlayDiffusionTTS
 from .nodes.play_diffusion_rvc import PlayDiffusionRVC
 from .nodes.play_diffusion_script_corrector import PlayDiffusionScriptCorrector
 
+from .nodes.lemas_speech_edit import LemasSpeechEdit
+
 # PlayDiffusion utilities — transcription, word replacement, region selection
 from .nodes.audio_transcribe import AudioTranscribe
 from .nodes.word_replacer import WordReplacer
@@ -39,6 +41,7 @@ NODE_CLASS_MAPPINGS = {
     "APZ_PlayDiffusionTTS": PlayDiffusionTTS,
     "APZ_PlayDiffusionRVC": PlayDiffusionRVC,
     "APZ_PlayDiffusionScriptCorrector": PlayDiffusionScriptCorrector,
+    "APZ_LemasSpeechEdit": LemasSpeechEdit,
     # Utilities
     "APZ_AudioTranscribe": AudioTranscribe,
     "APZ_WordReplacer": WordReplacer,
@@ -56,6 +59,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "APZ_PlayDiffusionTTS": "PlayDiffusion TTS",
     "APZ_PlayDiffusionRVC": "PlayDiffusion Voice Conversion",
     "APZ_PlayDiffusionScriptCorrector": "PlayDiffusion Script Corrector",
+    "APZ_LemasSpeechEdit": "Speech Edit (LEMAS)",
     # Utilities
     "APZ_AudioTranscribe": "Audio Transcribe (Whisper)",
     "APZ_WordReplacer": "Word Replacer",

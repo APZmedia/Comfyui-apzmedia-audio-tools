@@ -29,6 +29,46 @@ Restart ComfyUI. Nodes appear under the **APZmedia/Audio** and **APZmedia/Audio/
 
 ## Nodes
 
+### Speech Edit (LEMAS) — fix one word of a voiceover
+
+Re-says one mispronounced word or time span and keeps the rest of the take. **Run it on the final take, after any voice changer.** It also works on the voice changer's input, but then the whole take has to be converted again. Output outside the rewritten region (about 0.7 s for one word) is the input, sample for sample.
+
+| Input | Meaning |
+|---|---|
+| `audio` | The take |
+| `script_text` | What it should say. Transcription is only used for timing |
+| `target` | A word of the script, or a span in seconds such as `1.26-1.58` |
+| `seed` | Try a few; they sound different. The example workflow uses 2 |
+| `occurrence` | Which one, if the word appears more than once |
+| `language`, `whisper_model`, `device` | For the transcription |
+| `server_url` | The LEMAS server |
+
+Outputs: the corrected `audio`, the corrected `sentence` alone, and a `report`.
+
+Transcription writes the correct word even when it was mispronounced, so you choose the word; it cannot be detected. Listen to the result.
+
+An example workflow is in [`workflows/lemas_speech_edit.json`](workflows/lemas_speech_edit.json).
+
+#### LEMAS server setup
+
+The model runs outside ComfyUI, so nothing is installed into ComfyUI's Python.
+
+1. Install [LEMAS-Edit](https://github.com/LEMAS-Project/LEMAS-Edit) in its own virtual environment and download its `multilingual_grl` checkpoint, vocabulary and Vocos vocoder. Tested with commit `03868a2`, Python 3.10, torch 2.1.0 (cu121) on Windows.
+2. Set `LEMAS_PYTHON`, `LEMAS_REPO` and `LEMAS_MODELS`, then run `lemas_server\run_server.bat`. The nodes never start or install anything.
+
+Check the LEMAS license terms before commercial use.
+
+Optional `local_settings.json` in this folder (not tracked):
+
+```json
+{
+  "whisper_models_dir": "D:\\models\\whisper",
+  "cuda_dll_dir": "C:\\path\\to\\lemas-venv\\Lib\\site-packages\\torch\\lib"
+}
+```
+
+`whisper_models_dir` holds one folder per model size (`large-v3/model.bin`). `cuda_dll_dir` is needed if transcription on CUDA reports that `cublas64_12.dll` is missing.
+
 ### PlayDiffusion — Speech Inpainting
 
 > **Status: not yet tested end to end.** PlayDiffusion is trained on English only.
