@@ -1,6 +1,0 @@
-# Installed only in the server's own Linux venv (Python 3.11), never in ComfyUI.
-# Upstream is archived; both git dependencies are pinned to a commit.
-syllables @ git+https://github.com/playht/python-syllables.git@9736f313e395623a75855ad47e5691d64b99cd9f
-playdiffusion @ git+https://github.com/playht/PlayDiffusion.git@f2204ba3f4b2aefa04d7ecaf927327772762d010
-fastapi>=0.100
-uvicorn>=0.23

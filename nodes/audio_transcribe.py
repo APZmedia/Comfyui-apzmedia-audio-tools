@@ -4,7 +4,7 @@ import os
 
 import torch
 
-from .play_diffusion_utils import audio_to_wav_bytes
+from .wav import audio_to_wav_bytes
 
 # Module-level cache — Whisper models are large; keep them alive between runs.
 _WHISPER_CACHE: dict = {}
@@ -75,7 +75,7 @@ class AudioTranscribe:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("transcript", "word_times_json")
     FUNCTION = "transcribe"
-    CATEGORY = "APZmedia/Audio/PlayDiffusion"
+    CATEGORY = "APZmedia/Audio/Speech Edit"
 
     def transcribe(self, audio, model_size, language="en", device="cuda"):
         try:

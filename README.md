@@ -12,18 +12,18 @@ A set of ComfyUI nodes for audio and audio-adjacent work — things that are ann
 
 ### Via ComfyUI Manager (recommended)
 
-Search for **APZmedia Audio Tools** in ComfyUI Manager and click Install. The PlayDiffusion server is a separate, manual setup (see below).
+Search for **APZmedia Audio Tools** in ComfyUI Manager and click Install. The speech edit model is a separate, manual setup (see below).
 
 ### Manual
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/APZmedia/comfyui-apzmedia-audio-tools.git
-cd comfyui-apzmedia-audio-tools
+git clone https://github.com/APZmedia/Comfyui-apzmedia-audio-tools.git
+cd Comfyui-apzmedia-audio-tools
 pip install -r requirements.txt
 ```
 
-Restart ComfyUI. Nodes appear under the **APZmedia/Audio** and **APZmedia/Audio/PlayDiffusion** categories.
+Restart ComfyUI. Nodes appear under the **APZmedia/Audio** categories.
 
 ---
 
@@ -69,73 +69,6 @@ Optional `local_settings.json` in this folder (not tracked):
 
 `whisper_models_dir` holds one folder per model size (`large-v3/model.bin`). `cuda_dll_dir` is needed if transcription on CUDA reports that `cublas64_12.dll` is missing.
 
-### PlayDiffusion — Speech Inpainting
-
-> **Status: not yet tested end to end.** PlayDiffusion is trained on English only.
-
-Nodes wrapping [PlayHT/PlayDiffusion](https://github.com/playht/PlayDiffusion) (archived upstream), a diffusion model that edits specific words in existing speech.
-
-#### Server setup
-
-The model runs in a separate HTTP server, outside ComfyUI's Python. Its `fairseq2` dependency has no Windows build, so on Windows the server runs inside WSL2. From a WSL shell with `uv`, `git`, `libsndfile1` and GPU access:
-
-```bash
-bash playdiffusion_server/setup_linux.sh   # several GB of packages
-PLAYDIFFUSION_MODELS=/mnt/d/AI_models/playdiffusion bash playdiffusion_server/run_server.sh
-```
-
-The first model load downloads about 10.3 GB of weights. The nodes never install or start anything by themselves.
-
-#### PlayDiffusion Loader
-
-Connects to the server (`server_url`, default `http://127.0.0.1:8765`) and loads the model.
-
-#### PlayDiffusion Script Corrector
-
-Compares a timed transcript with the script and marks the words to re-say. The transcript is only a timing reference; case and punctuation are ignored.
-
-- **word_times_json** — from Audio Transcribe
-- **script_text** — what the take should say, with numbers and acronyms written as spoken
-- **force_words** — words to re-say even though they were transcribed correctly, such as `Acme=ak-mee`
-- **report** — the list of differences; read it before trusting the result
-
-#### PlayDiffusion Inpaint
-
-Regenerates only the words that differ between `input_text` and `output_text`.
-
-- **audio** — the regenerated regions spliced into your original recording with a short crossfade
-- **model_audio** — PlayDiffusion's full output, which re-synthesises the entire clip
-- **num_steps / temperature / diversity / guidance / rescale / topk** — sampling controls, with upstream defaults
-- **audio_token_syllable_ratio** — speaking pace; 0 measures it from the take
-
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-#### PlayDiffusion TTS
-
-Synthesises speech from text in the voice of a reference speaker. No voice training required — a short reference clip is enough.
-
-- **reference_audio** — clip of the target voice (a few seconds is sufficient)
-- **output_text** — text to synthesise
-
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-#### PlayDiffusion Voice Conversion
-
-Transfers the timbre of a target voice onto source speech without altering the words.
-
-- **source_audio** — the speech whose content you want to keep
-- **target_voice** — the voice you want it to sound like
-
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-### PlayDiffusion Utilities
-
 #### Audio Transcribe (Whisper)
 
 Transcribes audio with word-level timestamps using a local [faster-whisper](https://github.com/SYSTRAN/faster-whisper) model. No internet connection or API key required after the first download. Models are stored in `ComfyUI/models/whisper/`.
@@ -152,50 +85,7 @@ Outputs a plain **transcript** string and a **word_times_json** string:
 ]
 ```
 
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-#### Word Replacer
-
-Takes a transcript and its word timestamps, replaces a phrase, and produces everything the PlayDiffusion Inpaint node needs in one step.
-
-- **original_phrase** — the word or phrase to replace (case-insensitive, multi-word supported)
-- **replacement_phrase** — what to replace it with
-- Outputs **input_text**, **output_text**, **word_times_json** (passthrough), and the **region_start_ms** / **region_end_ms** of the replaced region for the Audio Region Selector
-
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-#### Audio Region Selector
-
-Visualises the inpaint region on a waveform and provides interactive controls for fine-tuning the selection. Useful for inspecting and manually adjusting the region before running inpainting.
-
-**Interactive JS widget (in the node UI):**
-- Canvas showing a timeline with a draggable red region (drag the handles or the shaded area)
-- Word buttons — click any word from the timestamp JSON to snap the region to that word's timing
-- All four controls stay in sync:
-  - `region_start_ms` / `region_end_ms` — position in milliseconds
-  - `region_start_frame` / `region_end_frame` — position in frames (converted via the `fps` input)
-
-**Static IMAGE output:** a waveform preview with the selected region highlighted in red and word tick marks at the top — useful for logging or visual confirmation downstream.
-
-**Category:** `APZmedia/Audio/PlayDiffusion`
-
----
-
-### Typical Correction Workflow
-
-```
-[Load Audio] ─► [Audio Transcribe] ─► word_times_json
-                                            │
-                   script_text ─► [PlayDiffusion Script Corrector]
-                                            │ input_text, output_text, word_times_json
-[PlayDiffusion Loader] ─► client ─► [PlayDiffusion Inpaint] ─► [Save Audio]
-```
-
-For a single manual swap, use Word Replacer in place of the Script Corrector.
+**Category:** `APZmedia/Audio/Speech Edit`
 
 ---
 
@@ -249,14 +139,14 @@ A parametric EQ node with a visual DaVinci Resolve-style curve editor. Up to 6 b
 
 | Model | Location | Size |
 |---|---|---|
-| PlayDiffusion weights | `PLAYDIFFUSION_MODELS` on the server | ~10 GB |
+| LEMAS-Edit checkpoint and vocoder | `LEMAS_MODELS` on the server | ~1.4 GB |
 | Whisper tiny | `ComfyUI/models/whisper/` | ~75 MB |
 | Whisper base | `ComfyUI/models/whisper/` | ~145 MB |
 | Whisper small | `ComfyUI/models/whisper/` | ~460 MB |
 | Whisper medium | `ComfyUI/models/whisper/` | ~1.5 GB |
 | Whisper large-v3 | `ComfyUI/models/whisper/` | ~3 GB |
 
-Models are downloaded on first use. Set `APZ_WHISPER_DIR` to move the Whisper weights. PlayDiffusion fetches from [PlayHT/PlayDiffusion](https://huggingface.co/PlayHT/PlayDiffusion) on HuggingFace; Whisper fetches from the faster-whisper repository.
+Models are downloaded on first use. Set `APZ_WHISPER_DIR` to move the Whisper weights. LEMAS-Edit weights are downloaded by hand.
 
 ---
 
@@ -266,7 +156,7 @@ Installed automatically via `requirements.txt`:
 
 - [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) — local Whisper transcription
 
-PlayDiffusion itself is installed only in the server venv (`playdiffusion_server/requirements.txt`).
+LEMAS-Edit is installed only in its own venv, outside ComfyUI.
 
 Already present in any ComfyUI environment:
 

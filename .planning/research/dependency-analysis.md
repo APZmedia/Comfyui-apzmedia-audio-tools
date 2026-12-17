@@ -1,3 +1,5 @@
+> **Historical.** PlayDiffusion was dropped on 2026-12-17 because it is English only. See STATE.md.
+
 # PlayDiffusion Dependency Analysis
 
 ## Core Dependencies (pinned versions)

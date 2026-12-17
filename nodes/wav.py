@@ -20,3 +20,11 @@ def wav_bytes(samples, sample_rate):
         wav.setframerate(int(sample_rate))
         wav.writeframes(pcm.T.tobytes())
     return buffer.getvalue()
+
+
+def audio_to_wav_bytes(audio):
+    """Encode the first item of a ComfyUI AUDIO batch as WAV bytes."""
+    waveform = audio["waveform"]
+    if waveform.dim() == 3:
+        waveform = waveform[0]  # (batch, channels, samples) -> (channels, samples)
+    return wav_bytes(waveform.cpu().float().numpy(), audio["sample_rate"])
