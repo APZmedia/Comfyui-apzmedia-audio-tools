@@ -1,63 +1,31 @@
-# Roadmap: PlayDiffusion ComfyUI Integration
+# Roadmap: voiceover correction
 
-## Phase 1: Dependency Analysis
-**Goal:** Understand what PlayDiffusion needs and what conflicts it creates
+Goal: given a take and its script, replace the wrong words in place. See STATE.md for the current status.
 
-### Tasks
-- [ ] Extract PlayDiffusion's dependency tree (pyproject.toml, setup.py)
-- [ ] Map against ComfyUI's dependencies
-- [ ] Identify version conflicts
-- [ ] Document system requirements (CUDA, etc.)
+## Phase 1: PlayDiffusion analysis — done, later dropped
+Dependencies and platform requirements (research/dependency-analysis.md).
 
-### Deliverable
-- Dependency conflict matrix
-- Go/no-go for direct integration
+## Phase 2: PlayDiffusion architecture and inpaint path — dropped
+Removed on 2026-12-17: PlayDiffusion is English only and Italian is required.
 
----
+## Phase 3: Italian-capable model — done
+- [x] Research (research/multilingual-speech-editing.md)
+- [x] LEMAS-Edit and sentence regeneration compared by ear on one real take
 
-## Phase 2: Architecture Research
-**Goal:** Evaluate isolation strategies and pick the best approach
+## Phase 4: LEMAS-Edit speech correction node — done
+- [x] Node, localhost server, example workflow
+- [x] Tested inside ComfyUI; post-voice-changer correction is the documented path
+- [ ] Resolve the LEMAS commercial license
 
-### Tasks
-- [ ] Research venv isolation patterns in ComfyUI nodes
-- [ ] Analyze PlayDiffusion's code structure for extraction potential
-- [ ] Survey other ComfyUI nodes with heavy ML deps (how do they solve this?)
-- [ ] Document each approach's trade-offs
+## Phase 5: Reel generator integration — proposal written
+- [ ] Reel generator calls the workflow (in that repository)
 
-### Deliverable
-- Architecture decision record (ADR) with chosen approach
-
----
-
-## Phase 3: Proof of Concept
-**Goal:** Build minimal working version of chosen approach
-
-### Tasks
-- [ ] Implement basic inference with isolation
-- [ ] Test model download/caching
-- [ ] Verify ComfyUI environment remains intact
-
-### Deliverable
-- Working PoC with one PlayDiffusion feature (e.g., TTS)
-
----
-
-## Phase 4: Integration & Testing
-**Goal:** Production-ready implementation
-
-### Tasks
-- [ ] Full feature parity (loader, inpaint, TTS, RVC)
-- [ ] Error handling and user feedback
-- [ ] Test on fresh ComfyUI Portable install
-- [ ] Documentation
-
-### Deliverable
-- Merged code with working auto-install
-
----
-
-## Decisions Log
+## Decisions log
 
 | Date | Decision | Context |
-|------|----------|---------|
-| 2026-04-12 | Start research project | Auto-install fails on embedded Python due to missing build tools |
+|---|---|---|
+| 2026-04-12 | Start research project | Auto-install fails on embedded Python |
+| 2026-04-13 | Isolated server over HTTP | torch and numpy pins |
+| 2026-12-17 | Drop PlayDiffusion and remove its nodes | English only; Italian is required |
+| 2026-12-17 | LEMAS-Edit behind a localhost server | Own environment, nothing installed into ComfyUI |
+| 2026-12-17 | Correct after the voice changer | Owner's pick by ear |
