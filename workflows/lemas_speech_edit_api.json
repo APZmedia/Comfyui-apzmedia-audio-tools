@@ -1,0 +1,69 @@
+{
+  "1": {
+    "inputs": {
+      "audio": "voiceover.mp3"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Final take (after the voice changer)"
+    }
+  },
+  "2": {
+    "inputs": {
+      "script_text": "Domani parliamo di una cosa piuttosto semplice. Poi passiamo alla seconda parte.",
+      "target": "piuttosto",
+      "seed": 2,
+      "occurrence": 1,
+      "language": "it",
+      "whisper_model": "large-v3",
+      "device": "cuda",
+      "server_url": "http://127.0.0.1:8766",
+      "audio": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "APZ_LemasSpeechEdit",
+    "_meta": {
+      "title": "Speech Edit (LEMAS)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "filename_prefix": "apz_speech_edit/corrected_take",
+      "audio": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "SaveAudio",
+    "_meta": {
+      "title": "Save corrected take"
+    }
+  },
+  "4": {
+    "inputs": {
+      "filename_prefix": "apz_speech_edit/corrected_sentence",
+      "audio": [
+        "2",
+        1
+      ]
+    },
+    "class_type": "SaveAudio",
+    "_meta": {
+      "title": "Save corrected sentence"
+    }
+  },
+  "5": {
+    "inputs": {
+      "source": [
+        "2",
+        2
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "Report"
+    }
+  }
+}
